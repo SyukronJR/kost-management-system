@@ -6,6 +6,7 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\TenancyController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -39,6 +40,31 @@ Route::middleware(['auth', 'role:owner,staff'])->group(function () {
 
     Route::post('/payments/{payment}/verify', [PaymentController::class, 'verify'])->name('payments.verify');
     Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+});
+
+Route::middleware(['auth', 'role:owner'])->group(function () {
+    Route::get('/reports/export.csv', [DashboardController::class, 'exportCsv'])->name('reports.export.csv');
+});
+
+Route::post('/internal/notifications/webhook', function (Request $request) {
+    $secret = (string) env('INTERNAL_WEBHOOK_SECRET', '');
+    $signature = (string) $request->header('X-Kost-Signature', '');
+    $timestamp = (string) $request->header('X-Kost-Timestamp', '');
+
+    if ($secret === '' || $signature === '' || $timestamp === '') {
+        return response()->json(['message' => 'Unauthorized'], 401);
+    }
+
+    if (abs(time() - (int) $timestamp) > 300) {
+        return response()->json(['message' => 'Expired timestamp'], 401);
+    }
+
+    $expected = hash_hmac('sha256', $timestamp . '.' . $request->getContent(), $secret);
+    if (! hash_equals($expected, $signature)) {
+        return response()->json(['message' => 'Invalid signature'], 401);
+    }
+
+    return response()->json(['ok' => true]);
 });
 
 Route::middleware(['auth', 'role:tenant'])->group(function () {
