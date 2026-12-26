@@ -24,7 +24,7 @@ Monorepo boarding house (Kost) management system built with **Laravel 13** and *
 ## Tech Stack
 
 - **Web App**: Laravel 13, PHP, Eloquent ORM, Blade
-- **Background Worker**: Go 1.27.5, `database/sql`, `[github.com/go-sql-driver/mysql](https://github.com/go-sql-driver/mysql)`, `crypto/hmac`
+- **Background Worker**: Go 1.27.5, `database/sql`, `github.com/go-sql-driver/mysql`, `crypto/hmac`
 - **Database**: MySQL (`users`, `rooms`, `tenancies`, `invoices`, `payments`, `expenses`, `notification_logs`)
 - **Tooling**: VS Code, Windows PowerShell, Git
 
@@ -44,11 +44,13 @@ kost-management-system/
 │       ├── go.mod
 │       └── go.sum
 └── README.md
+```
 
-Local Setup (Windows PowerShell)
-Configure Laravel environment in apps/laravel-app/.env:
+## Local Setup (Windows PowerShell)
 
-Cuplikan kode
+1. **Configure Laravel environment** in `apps/laravel-app/.env`:
+
+```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -56,32 +58,36 @@ DB_DATABASE=kost_management
 DB_USERNAME=root
 DB_PASSWORD=
 INTERNAL_WEBHOOK_SECRET=replace-with-a-strong-random-secret
-Run migrations & clear config cache:
+```
 
-PowerShell
+2. **Run migrations & clear config cache**:
+
+```powershell
 cd C:\Users\muham\PROJECT\kost-management-system\apps\laravel-app
 php artisan migrate
 php artisan config:clear
-Start Laravel server:
+```
 
-PowerShell
+3. **Start Laravel server**:
+
+```powershell
 php artisan serve
-Build & run the Go worker (in a separate terminal):
+```
 
-PowerShell
+4. **Build & run the Go worker** (in a separate terminal):
+
+```powershell
 cd C:\Users\muham\PROJECT\kost-management-system\services\go-worker
 $env:DB_DSN="root:@tcp(127.0.0.1:3306)/kost_management?parseTime=true&loc=Asia%2FJakarta"
 $env:INTERNAL_WEBHOOK_SECRET="replace-with-a-strong-random-secret"
 go build .
 go run .
-Verify endpoints:
+```
 
-Sign in as owner and download /reports/export.csv.
+5. **Verify endpoints**:
+   - Sign in as `owner` and download `/reports/export.csv`.
+   - Point `NOTIFY_WEBHOOK_URL` to `http://127.0.0.1:8000/internal/notifications/webhook` to test HMAC verification.
 
-Point NOTIFY_WEBHOOK_URL to [http://127.0.0.1:8000/internal/notifications/webhook](http://127.0.0.1:8000/internal/notifications/webhook) to test HMAC verification.
+## Author
 
-Author
-Developed by Muhammad Syukron (GitHub: SyukronJR).
-
-
-Kalau mau cek dulu sebelum simpan, klik tab **Preview**—bagian **Local Setup** sampai
+Developed by **Muhammad Syukron** ([GitHub: SyukronJR](https://github.com/SyukronJR)).
